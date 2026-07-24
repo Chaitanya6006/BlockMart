@@ -23,17 +23,91 @@ import type {
   TypedContractMethod,
 } from "./common";
 
+export declare namespace BlockMart {
+  export type ProductStruct = {
+    id: BigNumberish;
+    seller: AddressLike;
+    name: string;
+    description: string;
+    image: string;
+    price: BigNumberish;
+    stock: BigNumberish;
+    isActive: boolean;
+    createdAt: BigNumberish;
+  };
+
+  export type ProductStructOutput = [
+    id: bigint,
+    seller: string,
+    name: string,
+    description: string,
+    image: string,
+    price: bigint,
+    stock: bigint,
+    isActive: boolean,
+    createdAt: bigint
+  ] & {
+    id: bigint;
+    seller: string;
+    name: string;
+    description: string;
+    image: string;
+    price: bigint;
+    stock: bigint;
+    isActive: boolean;
+    createdAt: bigint;
+  };
+
+  export type OrderStruct = {
+    id: BigNumberish;
+    productId: BigNumberish;
+    buyer: AddressLike;
+    seller: AddressLike;
+    quantity: BigNumberish;
+    totalPrice: BigNumberish;
+    status: BigNumberish;
+    paymentReleased: boolean;
+  };
+
+  export type OrderStructOutput = [
+    id: bigint,
+    productId: bigint,
+    buyer: string,
+    seller: string,
+    quantity: bigint,
+    totalPrice: bigint,
+    status: bigint,
+    paymentReleased: boolean
+  ] & {
+    id: bigint;
+    productId: bigint;
+    buyer: string;
+    seller: string;
+    quantity: bigint;
+    totalPrice: bigint;
+    status: bigint;
+    paymentReleased: boolean;
+  };
+}
+
 export interface BlockMartInterface extends Interface {
   getFunction(
     nameOrSignature:
       | "buyProduct"
+      | "buyerOrders"
       | "confirmDelivery"
+      | "getAllProducts"
+      | "getBuyerOrders"
+      | "getOrder"
+      | "getProduct"
+      | "getSellerOrders"
       | "listProduct"
       | "markShipped"
       | "orderCount"
       | "orders"
       | "productCount"
       | "products"
+      | "sellerOrders"
   ): FunctionFragment;
 
   getEvent(
@@ -49,12 +123,36 @@ export interface BlockMartInterface extends Interface {
     values: [BigNumberish, BigNumberish]
   ): string;
   encodeFunctionData(
+    functionFragment: "buyerOrders",
+    values: [AddressLike, BigNumberish]
+  ): string;
+  encodeFunctionData(
     functionFragment: "confirmDelivery",
     values: [BigNumberish]
   ): string;
   encodeFunctionData(
+    functionFragment: "getAllProducts",
+    values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getBuyerOrders",
+    values: [AddressLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getOrder",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getProduct",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getSellerOrders",
+    values: [AddressLike]
+  ): string;
+  encodeFunctionData(
     functionFragment: "listProduct",
-    values: [BigNumberish, BigNumberish]
+    values: [string, string, string, BigNumberish, BigNumberish]
   ): string;
   encodeFunctionData(
     functionFragment: "markShipped",
@@ -76,10 +174,32 @@ export interface BlockMartInterface extends Interface {
     functionFragment: "products",
     values: [BigNumberish]
   ): string;
+  encodeFunctionData(
+    functionFragment: "sellerOrders",
+    values: [AddressLike, BigNumberish]
+  ): string;
 
   decodeFunctionResult(functionFragment: "buyProduct", data: BytesLike): Result;
   decodeFunctionResult(
+    functionFragment: "buyerOrders",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "confirmDelivery",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "getAllProducts",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "getBuyerOrders",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(functionFragment: "getOrder", data: BytesLike): Result;
+  decodeFunctionResult(functionFragment: "getProduct", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "getSellerOrders",
     data: BytesLike
   ): Result;
   decodeFunctionResult(
@@ -97,6 +217,10 @@ export interface BlockMartInterface extends Interface {
     data: BytesLike
   ): Result;
   decodeFunctionResult(functionFragment: "products", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "sellerOrders",
+    data: BytesLike
+  ): Result;
 }
 
 export namespace OrderCompletedEvent {
@@ -115,18 +239,21 @@ export namespace ProductListedEvent {
   export type InputTuple = [
     productId: BigNumberish,
     seller: AddressLike,
+    name: string,
     price: BigNumberish,
     stock: BigNumberish
   ];
   export type OutputTuple = [
     productId: bigint,
     seller: string,
+    name: string,
     price: bigint,
     stock: bigint
   ];
   export interface OutputObject {
     productId: bigint;
     seller: string;
+    name: string;
     price: bigint;
     stock: bigint;
   }
@@ -225,14 +352,56 @@ export interface BlockMart extends BaseContract {
     "payable"
   >;
 
+  buyerOrders: TypedContractMethod<
+    [arg0: AddressLike, arg1: BigNumberish],
+    [bigint],
+    "view"
+  >;
+
   confirmDelivery: TypedContractMethod<
     [_orderId: BigNumberish],
     [void],
     "nonpayable"
   >;
 
+  getAllProducts: TypedContractMethod<
+    [],
+    [BlockMart.ProductStructOutput[]],
+    "view"
+  >;
+
+  getBuyerOrders: TypedContractMethod<
+    [_buyer: AddressLike],
+    [bigint[]],
+    "view"
+  >;
+
+  getOrder: TypedContractMethod<
+    [_orderId: BigNumberish],
+    [BlockMart.OrderStructOutput],
+    "view"
+  >;
+
+  getProduct: TypedContractMethod<
+    [_productId: BigNumberish],
+    [BlockMart.ProductStructOutput],
+    "view"
+  >;
+
+  getSellerOrders: TypedContractMethod<
+    [_seller: AddressLike],
+    [bigint[]],
+    "view"
+  >;
+
   listProduct: TypedContractMethod<
-    [_price: BigNumberish, _stock: BigNumberish],
+    [
+      _name: string,
+      _description: string,
+      _image: string,
+      _price: BigNumberish,
+      _stock: BigNumberish
+    ],
     [void],
     "nonpayable"
   >;
@@ -267,14 +436,34 @@ export interface BlockMart extends BaseContract {
   products: TypedContractMethod<
     [arg0: BigNumberish],
     [
-      [bigint, string, bigint, bigint, boolean] & {
+      [
+        bigint,
+        string,
+        string,
+        string,
+        string,
+        bigint,
+        bigint,
+        boolean,
+        bigint
+      ] & {
         id: bigint;
         seller: string;
+        name: string;
+        description: string;
+        image: string;
         price: bigint;
         stock: bigint;
         isActive: boolean;
+        createdAt: bigint;
       }
     ],
+    "view"
+  >;
+
+  sellerOrders: TypedContractMethod<
+    [arg0: AddressLike, arg1: BigNumberish],
+    [bigint],
     "view"
   >;
 
@@ -290,12 +479,48 @@ export interface BlockMart extends BaseContract {
     "payable"
   >;
   getFunction(
+    nameOrSignature: "buyerOrders"
+  ): TypedContractMethod<
+    [arg0: AddressLike, arg1: BigNumberish],
+    [bigint],
+    "view"
+  >;
+  getFunction(
     nameOrSignature: "confirmDelivery"
   ): TypedContractMethod<[_orderId: BigNumberish], [void], "nonpayable">;
   getFunction(
+    nameOrSignature: "getAllProducts"
+  ): TypedContractMethod<[], [BlockMart.ProductStructOutput[]], "view">;
+  getFunction(
+    nameOrSignature: "getBuyerOrders"
+  ): TypedContractMethod<[_buyer: AddressLike], [bigint[]], "view">;
+  getFunction(
+    nameOrSignature: "getOrder"
+  ): TypedContractMethod<
+    [_orderId: BigNumberish],
+    [BlockMart.OrderStructOutput],
+    "view"
+  >;
+  getFunction(
+    nameOrSignature: "getProduct"
+  ): TypedContractMethod<
+    [_productId: BigNumberish],
+    [BlockMart.ProductStructOutput],
+    "view"
+  >;
+  getFunction(
+    nameOrSignature: "getSellerOrders"
+  ): TypedContractMethod<[_seller: AddressLike], [bigint[]], "view">;
+  getFunction(
     nameOrSignature: "listProduct"
   ): TypedContractMethod<
-    [_price: BigNumberish, _stock: BigNumberish],
+    [
+      _name: string,
+      _description: string,
+      _image: string,
+      _price: BigNumberish,
+      _stock: BigNumberish
+    ],
     [void],
     "nonpayable"
   >;
@@ -331,14 +556,35 @@ export interface BlockMart extends BaseContract {
   ): TypedContractMethod<
     [arg0: BigNumberish],
     [
-      [bigint, string, bigint, bigint, boolean] & {
+      [
+        bigint,
+        string,
+        string,
+        string,
+        string,
+        bigint,
+        bigint,
+        boolean,
+        bigint
+      ] & {
         id: bigint;
         seller: string;
+        name: string;
+        description: string;
+        image: string;
         price: bigint;
         stock: bigint;
         isActive: boolean;
+        createdAt: bigint;
       }
     ],
+    "view"
+  >;
+  getFunction(
+    nameOrSignature: "sellerOrders"
+  ): TypedContractMethod<
+    [arg0: AddressLike, arg1: BigNumberish],
+    [bigint],
     "view"
   >;
 
@@ -383,7 +629,7 @@ export interface BlockMart extends BaseContract {
       OrderCompletedEvent.OutputObject
     >;
 
-    "ProductListed(uint256,address,uint256,uint256)": TypedContractEvent<
+    "ProductListed(uint256,address,string,uint256,uint256)": TypedContractEvent<
       ProductListedEvent.InputTuple,
       ProductListedEvent.OutputTuple,
       ProductListedEvent.OutputObject

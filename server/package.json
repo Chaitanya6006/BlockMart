@@ -1,0 +1,32 @@
+{
+  "name": "blockmart-server",
+  "version": "1.0.0",
+  "description": "Backend for BlockMart IPFS Image Upload",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "dev": "nodemon app.js",
+    "start": "node app.js"
+  },
+  "keywords": [
+    "blockchain",
+    "ethereum",
+    "pinata",
+    "ipfs",
+    "express",
+    "blockmart"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.18.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "form-data": "^4.0.6",
+    "multer": "^2.2.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

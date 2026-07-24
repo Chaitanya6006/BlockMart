@@ -26,9 +26,8 @@ export async function getContract() {
 export async function getProduct(id: number) {
   const contract = await getContract();
 
-  return await contract.products(id);
+  return await contract.getProduct(id);
 }
-
 export async function getProductCount() {
   const contract = await getContract();
 

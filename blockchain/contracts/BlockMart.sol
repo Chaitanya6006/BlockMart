@@ -15,9 +15,13 @@ contract BlockMart {
     struct Product {
         uint256 id;
         address seller;
+        string name;
+        string description;
+        string image;
         uint256 price;
         uint256 stock;
         bool isActive;
+        uint256 createdAt;
     }
 
     struct Order {
@@ -37,9 +41,13 @@ contract BlockMart {
     mapping(uint256 => Product) public products;
     mapping(uint256 => Order) public orders;
 
+    mapping(address => uint256[]) public buyerOrders;
+    mapping(address => uint256[]) public sellerOrders;
+
     event ProductListed(
         uint256 indexed productId,
         address indexed seller,
+        string name,
         uint256 price,
         uint256 stock
     );
@@ -56,7 +64,14 @@ contract BlockMart {
 
     event OrderCompleted(uint256 indexed orderId);
 
-    function listProduct(uint256 _price, uint256 _stock) public {
+    function listProduct(
+        string memory _name,
+        string memory _description,
+        string memory _image,
+        uint256 _price,
+        uint256 _stock
+    ) public {
+        require(bytes(_name).length > 0, "Product name required");
         require(_price > 0, "Price must be greater than zero");
         require(_stock > 0, "Stock must be greater than zero");
 
@@ -65,12 +80,16 @@ contract BlockMart {
         products[productCount] = Product({
             id: productCount,
             seller: msg.sender,
+            name: _name,
+            description: _description,
+            image: _image,
             price: _price,
             stock: _stock,
-            isActive: true
+            isActive: true,
+            createdAt: block.timestamp
         });
 
-        emit ProductListed(productCount, msg.sender, _price, _stock);
+        emit ProductListed(productCount, msg.sender, _name, _price, _stock);
     }
 
     function buyProduct(uint256 _productId, uint256 _quantity) public payable {
@@ -106,6 +125,9 @@ contract BlockMart {
             paymentReleased: false
         });
 
+        buyerOrders[msg.sender].push(orderCount);
+        sellerOrders[product.seller].push(orderCount);
+
         emit ProductPurchased(
             orderCount,
             _productId,
@@ -121,7 +143,6 @@ contract BlockMart {
         Order storage order = orders[_orderId];
 
         require(msg.sender == order.seller, "Only seller");
-
         require(order.status == OrderStatus.Paid, "Order not paid");
 
         order.status = OrderStatus.Shipped;
@@ -135,9 +156,7 @@ contract BlockMart {
         Order storage order = orders[_orderId];
 
         require(msg.sender == order.buyer, "Only buyer");
-
         require(order.status == OrderStatus.Shipped, "Order not shipped");
-
         require(!order.paymentReleased, "Already released");
 
         order.status = OrderStatus.Completed;
@@ -150,5 +169,46 @@ contract BlockMart {
         require(success, "Payment failed");
 
         emit OrderCompleted(_orderId);
+    }
+
+    // =========================
+    // VIEW FUNCTIONS
+    // =========================
+
+    function getProduct(
+        uint256 _productId
+    ) public view returns (Product memory) {
+        require(
+            _productId > 0 && _productId <= productCount,
+            "Invalid product"
+        );
+        return products[_productId];
+    }
+
+    function getOrder(uint256 _orderId) public view returns (Order memory) {
+        require(_orderId > 0 && _orderId <= orderCount, "Invalid order");
+        return orders[_orderId];
+    }
+
+    function getBuyerOrders(
+        address _buyer
+    ) public view returns (uint256[] memory) {
+        return buyerOrders[_buyer];
+    }
+
+    function getSellerOrders(
+        address _seller
+    ) public view returns (uint256[] memory) {
+        return sellerOrders[_seller];
+    }
+
+    function getAllProducts() public view returns (Product[] memory) {
+        Product[] memory allProducts = new Product[](productCount);
+
+        for (uint256 i = 1; i <= productCount; i++) {
+            allProducts[i - 1] = products[i];
+        }
+
+        return allProducts;
     }
 }
