@@ -1,5 +1,5 @@
+import { Link } from "react-router-dom";
 import type { Product } from "../../types/product";
-import { buyProduct } from "../../services/blockchain";
 
 interface ProductCardProps {
   product: Product;
@@ -8,29 +8,7 @@ interface ProductCardProps {
 
 export default function ProductCard({
   product,
-  reload,
 }: ProductCardProps) {
-
-  async function handleBuy() {
-    try {
-      const priceInEth = (Number(product.price) / 1e18).toString();
-
-      await buyProduct(
-        Number(product.id),
-        1,
-        priceInEth
-      );
-
-      alert("Product purchased successfully!");
-
-      await reload();
-
-    } catch (error) {
-      console.error(error);
-      alert("Purchase failed.");
-    }
-  }
-
   return (
     <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-lg transition hover:scale-[1.02]">
 
@@ -50,7 +28,7 @@ export default function ProductCard({
           {product.name}
         </h3>
 
-        <p className="mt-3 text-slate-400">
+        <p className="mt-3 line-clamp-3 text-slate-400">
           {product.description}
         </p>
 
@@ -71,7 +49,7 @@ export default function ProductCard({
               Price
             </p>
 
-            <p className="font-semibold">
+            <p className="font-semibold text-white">
               {Number(product.price) / 1e18} ETH
             </p>
           </div>
@@ -81,24 +59,19 @@ export default function ProductCard({
               Stock
             </p>
 
-            <p className="font-semibold">
+            <p className="font-semibold text-white">
               {product.stock.toString()}
             </p>
           </div>
 
         </div>
 
-        <button
-          onClick={handleBuy}
-          disabled={!product.isActive || product.stock === 0n}
-          className="mt-6 w-full rounded-lg bg-cyan-500 py-3 font-semibold text-slate-900 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+        <Link
+          to={`/product/${product.id}`}
+          className="mt-6 block w-full rounded-lg bg-cyan-500 py-3 text-center font-semibold text-slate-900 transition hover:bg-cyan-400"
         >
-          {!product.isActive
-            ? "Inactive"
-            : product.stock === 0n
-            ? "Out of Stock"
-            : "Buy Now"}
-        </button>
+          View Details
+        </Link>
 
       </div>
 
