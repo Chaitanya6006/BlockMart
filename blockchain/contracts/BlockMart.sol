@@ -44,6 +44,9 @@ contract BlockMart {
     mapping(address => uint256[]) public buyerOrders;
     mapping(address => uint256[]) public sellerOrders;
 
+    // NEW
+    mapping(address => uint256[]) public sellerProducts;
+
     event ProductListed(
         uint256 indexed productId,
         address indexed seller,
@@ -88,6 +91,9 @@ contract BlockMart {
             isActive: true,
             createdAt: block.timestamp
         });
+
+        // NEW
+        sellerProducts[msg.sender].push(productCount);
 
         emit ProductListed(productCount, msg.sender, _name, _price, _stock);
     }
@@ -182,11 +188,13 @@ contract BlockMart {
             _productId > 0 && _productId <= productCount,
             "Invalid product"
         );
+
         return products[_productId];
     }
 
     function getOrder(uint256 _orderId) public view returns (Order memory) {
         require(_orderId > 0 && _orderId <= orderCount, "Invalid order");
+
         return orders[_orderId];
     }
 
@@ -200,6 +208,13 @@ contract BlockMart {
         address _seller
     ) public view returns (uint256[] memory) {
         return sellerOrders[_seller];
+    }
+
+    // NEW
+    function getSellerProducts(
+        address _seller
+    ) public view returns (uint256[] memory) {
+        return sellerProducts[_seller];
     }
 
     function getAllProducts() public view returns (Product[] memory) {

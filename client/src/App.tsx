@@ -7,6 +7,7 @@ import Sell from "./pages/Sell/Sell";
 import Orders from "./pages/Orders/Orders";
 import Product from "./pages/Product/Product";
 import NotFound from "./pages/NotFound/NotFound";
+import Dashboard from "./pages/Dashboard/Dashboard";
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
         <Route path="sell" element={<Sell />} />
         <Route path="orders" element={<Orders />} />
         <Route path="product/:id" element={<Product />} />
+        <Route path="dashboard" element={<Dashboard />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

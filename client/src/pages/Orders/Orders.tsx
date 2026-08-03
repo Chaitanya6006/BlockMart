@@ -11,6 +11,7 @@ import {
 } from "../../services/blockchain";
 
 import OrderCard from "./OrderCard";
+
 interface FullOrder {
   order: any;
   product: any;
@@ -31,18 +32,17 @@ export default function Orders() {
 
       const address = await getWalletAddress();
 
-      const buyerIds = await getBuyerOrders(address);
-      const sellerIds = await getSellerOrders(address);
+      const [buyerIds, sellerIds] = await Promise.all([
+        getBuyerOrders(address),
+        getSellerOrders(address),
+      ]);
 
       const buyerData = await Promise.all(
         buyerIds.map(async (id: bigint) => {
           const order = await getOrder(Number(id));
           const product = await getProduct(Number(order.productId));
 
-          return {
-            order,
-            product,
-          };
+          return { order, product };
         })
       );
 
@@ -51,10 +51,7 @@ export default function Orders() {
           const order = await getOrder(Number(id));
           const product = await getProduct(Number(order.productId));
 
-          return {
-            order,
-            product,
-          };
+          return { order, product };
         })
       );
 
@@ -62,6 +59,7 @@ export default function Orders() {
       setSellerOrders(sellerData);
     } catch (err) {
       console.error(err);
+      alert("Failed to load orders.");
     } finally {
       setLoading(false);
     }
@@ -70,6 +68,9 @@ export default function Orders() {
   async function handleMarkShipped(id: number) {
     try {
       await markShipped(id);
+
+      alert("Order marked as shipped.");
+
       await loadOrders();
     } catch (err) {
       console.error(err);
@@ -80,6 +81,9 @@ export default function Orders() {
   async function handleConfirmDelivery(id: number) {
     try {
       await confirmDelivery(id);
+
+      alert("Delivery confirmed.");
+
       await loadOrders();
     } catch (err) {
       console.error(err);
@@ -89,7 +93,7 @@ export default function Orders() {
 
   if (loading) {
     return (
-      <section className="min-h-screen bg-slate-950 flex items-center justify-center text-white">
+      <section className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
         <h1 className="text-3xl font-bold">
           Loading Orders...
         </h1>
@@ -98,23 +102,27 @@ export default function Orders() {
   }
 
   return (
-    <section className="min-h-screen bg-slate-950 text-white p-8">
-      <div className="max-w-7xl mx-auto">
+    <section className="min-h-screen bg-slate-950 px-6 py-10 text-white">
 
-        <h1 className="text-4xl font-bold mb-10">
+      <div className="mx-auto max-w-7xl">
+
+        <h1 className="mb-10 text-4xl font-bold">
           My Orders
         </h1>
 
-        <div className="grid lg:grid-cols-2 gap-10">
+        <div className="grid gap-10 lg:grid-cols-2">
+
+          {/* Buyer */}
 
           <div>
-            <h2 className="text-2xl font-bold mb-6 text-cyan-400">
+
+            <h2 className="mb-6 text-2xl font-bold text-cyan-400">
               Buyer Orders
             </h2>
 
             {buyerOrders.length === 0 ? (
-              <div className="rounded-xl bg-slate-900 p-6">
-                No Buyer Orders
+              <div className="rounded-xl bg-slate-900 p-8 text-center text-slate-400">
+                No Buyer Orders Found
               </div>
             ) : (
               buyerOrders.map((item) => (
@@ -122,22 +130,26 @@ export default function Orders() {
                   key={Number(item.order.id)}
                   order={item.order}
                   product={item.product}
-                  isBuyer={true}
+                  isBuyer
                   onMarkShipped={handleMarkShipped}
                   onConfirmDelivery={handleConfirmDelivery}
                 />
               ))
             )}
+
           </div>
 
+          {/* Seller */}
+
           <div>
-            <h2 className="text-2xl font-bold mb-6 text-cyan-400">
+
+            <h2 className="mb-6 text-2xl font-bold text-cyan-400">
               Seller Orders
             </h2>
 
             {sellerOrders.length === 0 ? (
-              <div className="rounded-xl bg-slate-900 p-6">
-                No Seller Orders
+              <div className="rounded-xl bg-slate-900 p-8 text-center text-slate-400">
+                No Seller Orders Found
               </div>
             ) : (
               sellerOrders.map((item) => (
@@ -151,11 +163,13 @@ export default function Orders() {
                 />
               ))
             )}
+
           </div>
 
         </div>
 
       </div>
+
     </section>
   );
 }

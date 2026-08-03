@@ -13,6 +13,7 @@ export async function getContract() {
   }
 
   const provider = new BrowserProvider(window.ethereum);
+
   const signer = await provider.getSigner();
 
   return new Contract(
@@ -22,14 +23,34 @@ export async function getContract() {
   );
 }
 
+// =====================
+// PRODUCT FUNCTIONS
+// =====================
+
 export async function getProduct(id: number) {
   const contract = await getContract();
+
   return await contract.getProduct(id);
 }
 
 export async function getProductCount() {
   const contract = await getContract();
+
   return Number(await contract.productCount());
+}
+
+export async function getAllProducts() {
+  const contract = await getContract();
+
+  return await contract.getAllProducts();
+}
+
+export async function getSellerProducts(
+  address: string
+) {
+  const contract = await getContract();
+
+  return await contract.getSellerProducts(address);
 }
 
 export async function buyProduct(
@@ -48,50 +69,78 @@ export async function buyProduct(
   );
 
   await tx.wait();
+
   return tx;
 }
 
-export async function getOrder(orderId: number) {
+// =====================
+// ORDER FUNCTIONS
+// =====================
+
+export async function getOrder(
+  orderId: number
+) {
   const contract = await getContract();
+
   return await contract.getOrder(orderId);
 }
 
-export async function getBuyerOrders(address: string) {
+export async function getBuyerOrders(
+  address: string
+) {
   const contract = await getContract();
+
   return await contract.getBuyerOrders(address);
 }
 
-export async function getSellerOrders(address: string) {
+export async function getSellerOrders(
+  address: string
+) {
   const contract = await getContract();
+
   return await contract.getSellerOrders(address);
 }
 
-export async function markShipped(orderId: number) {
+export async function markShipped(
+  orderId: number
+) {
   const contract = await getContract();
 
-  const tx = await contract.markShipped(orderId);
+  const tx = await contract.markShipped(
+    orderId
+  );
 
   await tx.wait();
 
   return tx;
 }
 
-export async function confirmDelivery(orderId: number) {
+export async function confirmDelivery(
+  orderId: number
+) {
   const contract = await getContract();
 
-  const tx = await contract.confirmDelivery(orderId);
+  const tx =
+    await contract.confirmDelivery(orderId);
 
   await tx.wait();
 
   return tx;
 }
+
+// =====================
+// WALLET
+// =====================
 
 export async function getWalletAddress() {
   if (!window.ethereum) {
     throw new Error("MetaMask not found");
   }
 
-  const provider = new BrowserProvider(window.ethereum);
+  const provider = new BrowserProvider(
+    window.ethereum
+  );
+
   const signer = await provider.getSigner();
 
   return await signer.getAddress();
