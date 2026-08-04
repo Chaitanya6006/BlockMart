@@ -92,11 +92,15 @@ export default function SellerProductCard({
           </button>
 
           <button
-            onClick={() => onDisable(Number(product.id))}
-            className="flex-1 rounded-xl bg-red-600 py-3 font-bold transition hover:bg-red-500"
-          >
-            Disable
-          </button>
+  onClick={() => onDisable(Number(product.id))}
+  className={`flex-1 rounded-xl py-3 font-bold transition ${
+    product.isActive
+      ? "bg-red-600 hover:bg-red-500"
+      : "bg-green-600 hover:bg-green-500"
+  }`}
+>
+  {product.isActive ? "Disable" : "Enable"}
+</button>
 
         </div>
 

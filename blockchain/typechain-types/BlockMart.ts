@@ -102,6 +102,7 @@ export interface BlockMartInterface extends Interface {
       | "getProduct"
       | "getSellerOrders"
       | "getSellerProducts"
+      | "increaseStock"
       | "listProduct"
       | "markShipped"
       | "orderCount"
@@ -110,6 +111,8 @@ export interface BlockMartInterface extends Interface {
       | "products"
       | "sellerOrders"
       | "sellerProducts"
+      | "toggleProductStatus"
+      | "updateProduct"
   ): FunctionFragment;
 
   getEvent(
@@ -157,6 +160,10 @@ export interface BlockMartInterface extends Interface {
     values: [AddressLike]
   ): string;
   encodeFunctionData(
+    functionFragment: "increaseStock",
+    values: [BigNumberish, BigNumberish]
+  ): string;
+  encodeFunctionData(
     functionFragment: "listProduct",
     values: [string, string, string, BigNumberish, BigNumberish]
   ): string;
@@ -188,6 +195,14 @@ export interface BlockMartInterface extends Interface {
     functionFragment: "sellerProducts",
     values: [AddressLike, BigNumberish]
   ): string;
+  encodeFunctionData(
+    functionFragment: "toggleProductStatus",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "updateProduct",
+    values: [BigNumberish, string, string, string, BigNumberish, BigNumberish]
+  ): string;
 
   decodeFunctionResult(functionFragment: "buyProduct", data: BytesLike): Result;
   decodeFunctionResult(
@@ -217,6 +232,10 @@ export interface BlockMartInterface extends Interface {
     data: BytesLike
   ): Result;
   decodeFunctionResult(
+    functionFragment: "increaseStock",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "listProduct",
     data: BytesLike
   ): Result;
@@ -237,6 +256,14 @@ export interface BlockMartInterface extends Interface {
   ): Result;
   decodeFunctionResult(
     functionFragment: "sellerProducts",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "toggleProductStatus",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "updateProduct",
     data: BytesLike
   ): Result;
 }
@@ -418,6 +445,12 @@ export interface BlockMart extends BaseContract {
     "view"
   >;
 
+  increaseStock: TypedContractMethod<
+    [_productId: BigNumberish, _quantity: BigNumberish],
+    [void],
+    "nonpayable"
+  >;
+
   listProduct: TypedContractMethod<
     [
       _name: string,
@@ -497,6 +530,25 @@ export interface BlockMart extends BaseContract {
     "view"
   >;
 
+  toggleProductStatus: TypedContractMethod<
+    [_productId: BigNumberish],
+    [void],
+    "nonpayable"
+  >;
+
+  updateProduct: TypedContractMethod<
+    [
+      _productId: BigNumberish,
+      _name: string,
+      _description: string,
+      _image: string,
+      _price: BigNumberish,
+      _stock: BigNumberish
+    ],
+    [void],
+    "nonpayable"
+  >;
+
   getFunction<T extends ContractMethod = ContractMethod>(
     key: string | FunctionFragment
   ): T;
@@ -544,6 +596,13 @@ export interface BlockMart extends BaseContract {
   getFunction(
     nameOrSignature: "getSellerProducts"
   ): TypedContractMethod<[_seller: AddressLike], [bigint[]], "view">;
+  getFunction(
+    nameOrSignature: "increaseStock"
+  ): TypedContractMethod<
+    [_productId: BigNumberish, _quantity: BigNumberish],
+    [void],
+    "nonpayable"
+  >;
   getFunction(
     nameOrSignature: "listProduct"
   ): TypedContractMethod<
@@ -626,6 +685,23 @@ export interface BlockMart extends BaseContract {
     [arg0: AddressLike, arg1: BigNumberish],
     [bigint],
     "view"
+  >;
+  getFunction(
+    nameOrSignature: "toggleProductStatus"
+  ): TypedContractMethod<[_productId: BigNumberish], [void], "nonpayable">;
+  getFunction(
+    nameOrSignature: "updateProduct"
+  ): TypedContractMethod<
+    [
+      _productId: BigNumberish,
+      _name: string,
+      _description: string,
+      _image: string,
+      _price: BigNumberish,
+      _stock: BigNumberish
+    ],
+    [void],
+    "nonpayable"
   >;
 
   getEvent(

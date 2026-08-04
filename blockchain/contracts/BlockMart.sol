@@ -178,6 +178,67 @@ contract BlockMart {
     }
 
     // =========================
+    // PRODUCT MANAGEMENT
+    // =========================
+
+    function updateProduct(
+        uint256 _productId,
+        string memory _name,
+        string memory _description,
+        string memory _image,
+        uint256 _price,
+        uint256 _stock
+    ) public {
+        require(
+            _productId > 0 && _productId <= productCount,
+            "Invalid product"
+        );
+
+        Product storage product = products[_productId];
+
+        require(product.seller == msg.sender, "Only seller");
+
+        require(bytes(_name).length > 0, "Product name required");
+
+        require(_price > 0, "Invalid price");
+
+        require(_stock > 0, "Invalid stock");
+
+        product.name = _name;
+        product.description = _description;
+        product.image = _image;
+        product.price = _price;
+        product.stock = _stock;
+    }
+
+    function toggleProductStatus(uint256 _productId) public {
+        require(
+            _productId > 0 && _productId <= productCount,
+            "Invalid product"
+        );
+
+        Product storage product = products[_productId];
+
+        require(product.seller == msg.sender, "Only seller");
+
+        product.isActive = !product.isActive;
+    }
+
+    function increaseStock(uint256 _productId, uint256 _quantity) public {
+        require(
+            _productId > 0 && _productId <= productCount,
+            "Invalid product"
+        );
+
+        require(_quantity > 0, "Invalid quantity");
+
+        Product storage product = products[_productId];
+
+        require(product.seller == msg.sender, "Only seller");
+
+        product.stock += _quantity;
+    }
+    // =========================
     // VIEW FUNCTIONS
     // =========================
 

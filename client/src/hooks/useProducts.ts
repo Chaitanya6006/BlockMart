@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import {
-  getProduct,
-  getProductCount,
-} from "../services/blockchain";
+
+import { getAllProducts } from "../services/blockchain";
+
 import type { Product } from "../types/product";
 
 export function useProducts() {
@@ -11,16 +10,16 @@ export function useProducts() {
 
   async function loadProducts() {
     try {
-      const count = await getProductCount();
+      const allProducts =
+        await getAllProducts();
 
-      const list: Product[] = [];
+      const activeProducts =
+        allProducts.filter(
+          (product: Product) =>
+            product.isActive
+        );
 
-      for (let i = 1; i <= count; i++) {
-        const product = await getProduct(i);
-        list.push(product);
-      }
-
-      setProducts(list);
+      setProducts(activeProducts);
 
     } catch (error) {
       console.error(error);

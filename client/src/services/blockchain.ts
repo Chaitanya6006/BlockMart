@@ -72,7 +72,64 @@ export async function buyProduct(
 
   return tx;
 }
+  
+ // =====================
+// SELLER MANAGEMENT
+// =====================
 
+export async function updateProduct(
+  productId: number,
+  name: string,
+  description: string,
+  image: string,
+  price: string,
+  stock: number
+) {
+  const contract = await getContract();
+
+  const tx = await contract.updateProduct(
+    productId,
+    name,
+    description,
+    image,
+    parseEther(price),
+    stock
+  );
+
+  await tx.wait();
+
+  return tx;
+}
+
+export async function toggleProductStatus(
+  productId: number
+) {
+  const contract = await getContract();
+
+  const tx = await contract.toggleProductStatus(
+    productId
+  );
+
+  await tx.wait();
+
+  return tx;
+}
+
+export async function increaseStock(
+  productId: number,
+  quantity: number
+) {
+  const contract = await getContract();
+
+  const tx = await contract.increaseStock(
+    productId,
+    quantity
+  );
+
+  await tx.wait();
+
+  return tx;
+}
 // =====================
 // ORDER FUNCTIONS
 // =====================

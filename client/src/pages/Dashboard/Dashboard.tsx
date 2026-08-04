@@ -1,6 +1,11 @@
+import { useState } from "react";
+
 import DashboardCard from "../../components/dashboard/DashboardCard";
 import SellerProductCard from "../../components/dashboard/SellerProductCard";
+import EditProductModal from "../../components/dashboard/EditProductModal";
+
 import useDashboard from "../../hooks/useDashboard";
+import { toggleProductStatus } from "../../services/blockchain";
 
 export default function Dashboard() {
   const {
@@ -12,13 +17,35 @@ export default function Dashboard() {
     revenue,
   } = useDashboard();
 
+  const [selectedProduct, setSelectedProduct] =
+    useState<any>(null);
+
+  const [editOpen, setEditOpen] =
+    useState(false);
+
   function handleEdit(id: number) {
-    alert(`Edit Product ${id} (Coming Soon)`);
+    const product = products.find(
+      (p) => Number(p.id) === id
+    );
+
+    if (!product) return;
+
+    setSelectedProduct(product);
+
+    setEditOpen(true);
   }
 
-  function handleDisable(id: number) {
-    alert(`Disable Product ${id} (Coming Soon)`);
+  async function handleDisable(id: number) {
+  try {
+    await toggleProductStatus(id);
+
+    window.location.reload();
+  } catch (error) {
+    console.error(error);
+
+    alert("Transaction failed.");
   }
+}
 
   if (loading) {
     return (
@@ -111,6 +138,15 @@ export default function Dashboard() {
         )}
 
       </div>
+
+      <EditProductModal
+        open={editOpen}
+        product={selectedProduct}
+        onClose={() => setEditOpen(false)}
+        onUpdated={async () => {
+          window.location.reload();
+        }}
+      />
 
     </section>
   );
