@@ -14,6 +14,7 @@ export default function useDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
   const [totalOrders, setTotalOrders] = useState(0);
   const [pendingOrders, setPendingOrders] = useState(0);
+  const [completedOrders, setCompletedOrders] = useState(0);
   const [revenue, setRevenue] = useState(0);
 
   const [loading, setLoading] = useState(true);
@@ -28,8 +29,12 @@ export default function useDashboard() {
 
       const address = await getWalletAddress();
 
-      // Seller Products
-      const productIds = await getSellerProducts(address);
+      // =========================
+      // SELLER PRODUCTS
+      // =========================
+
+      const productIds =
+        await getSellerProducts(address);
 
       const sellerProducts = await Promise.all(
         productIds.map(async (id: bigint) => {
@@ -39,24 +44,49 @@ export default function useDashboard() {
 
       setProducts(sellerProducts);
 
-      // Seller Orders
-      const orderIds = await getSellerOrders(address);
+      // =========================
+      // SELLER ORDERS
+      // =========================
+
+      const orderIds =
+        await getSellerOrders(address);
 
       let revenueEth = 0;
       let pending = 0;
+      let completed = 0;
 
       for (const id of orderIds) {
-        const order = await getOrder(Number(id));
+        const order =
+          await getOrder(Number(id));
 
-        revenueEth += Number(order.totalPrice) / 1e18;
+        const status =
+          Number(order.status);
 
-        if (Number(order.status) === 1) {
+        // Paid
+        if (status === 1) {
           pending++;
+        }
+
+        // Shipped
+        if (status === 2) {
+          pending++;
+        }
+
+        // Completed
+        if (
+          status === 4 &&
+          order.paymentReleased
+        ) {
+          completed++;
+
+          revenueEth +=
+            Number(order.totalPrice) / 1e18;
         }
       }
 
       setTotalOrders(orderIds.length);
       setPendingOrders(pending);
+      setCompletedOrders(completed);
       setRevenue(revenueEth);
 
     } catch (err) {
@@ -71,11 +101,14 @@ export default function useDashboard() {
 
     products,
 
-    totalProducts: products.length,
+    totalProducts:
+      products.length,
 
     totalOrders,
 
     pendingOrders,
+
+    completedOrders,
 
     revenue,
 

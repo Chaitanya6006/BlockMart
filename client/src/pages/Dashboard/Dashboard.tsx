@@ -14,7 +14,9 @@ export default function Dashboard() {
     totalProducts,
     totalOrders,
     pendingOrders,
+    completedOrders,
     revenue,
+    refresh,
   } = useDashboard();
 
   const [selectedProduct, setSelectedProduct] =
@@ -31,21 +33,24 @@ export default function Dashboard() {
     if (!product) return;
 
     setSelectedProduct(product);
-
     setEditOpen(true);
   }
 
   async function handleDisable(id: number) {
-  try {
-    await toggleProductStatus(id);
+    try {
+      await toggleProductStatus(id);
 
-    window.location.reload();
-  } catch (error) {
-    console.error(error);
+      await refresh();
+    } catch (error) {
+      console.error(error);
 
-    alert("Transaction failed.");
+      alert("Transaction failed.");
+    }
   }
-}
+
+  // =========================
+  // LOADING
+  // =========================
 
   if (loading) {
     return (
@@ -57,18 +62,81 @@ export default function Dashboard() {
     );
   }
 
+  // =========================
+  // SELLER ACCESS CHECK
+  // =========================
+
+  if (totalProducts === 0) {
+    return (
+      <section className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-white">
+
+        <div className="w-full max-w-xl rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center shadow-xl">
+
+          <div className="mb-6 text-6xl">
+            🔒
+          </div>
+
+          <h1 className="text-3xl font-bold">
+            Seller Dashboard
+          </h1>
+
+          <p className="mt-4 text-lg text-slate-400">
+            You don't have any products yet.
+          </p>
+
+          <p className="mt-2 text-slate-500">
+            List your first product to start using the
+            Seller Dashboard.
+          </p>
+
+          <a
+            href="/sell"
+            className="mt-8 inline-block rounded-xl bg-cyan-500 px-8 py-3 font-bold text-slate-900 transition hover:bg-cyan-400"
+          >
+            List a Product
+          </a>
+
+        </div>
+
+      </section>
+    );
+  }
+
   return (
     <section className="min-h-screen bg-slate-950 px-6 py-10 text-white">
 
       <div className="mx-auto max-w-7xl">
 
-        <h1 className="mb-10 text-4xl font-bold">
-          Seller Dashboard
-        </h1>
+        {/* Header */}
+
+        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+          <div>
+
+            <h1 className="text-4xl font-bold">
+              Seller Dashboard
+            </h1>
+
+            <p className="mt-2 text-slate-400">
+              Manage your products and track your orders.
+            </p>
+
+          </div>
+
+          <button
+            onClick={async () => {
+              await refresh();
+            }}
+            className="w-fit rounded-xl bg-slate-800 px-5 py-3 font-semibold transition hover:bg-slate-700"
+          >
+            Refresh
+          </button>
+
+        </div>
 
         {/* Stats */}
 
-        <div className="mb-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-10 grid gap-6 md:grid-cols-2 xl:grid-cols-5">
 
           <DashboardCard
             title="Products"
@@ -90,21 +158,28 @@ export default function Dashboard() {
             value={pendingOrders}
           />
 
+          <DashboardCard
+            title="Completed"
+            value={completedOrders}
+          />
+
         </div>
 
-        {/* Products */}
+        {/* Products Header */}
 
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
           <h2 className="text-3xl font-bold">
             My Products
           </h2>
 
-          <span className="rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-slate-900">
+          <span className="w-fit rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-slate-900">
             {products.length} Products
           </span>
 
         </div>
+
+        {/* Products */}
 
         {products.length === 0 ? (
 
@@ -139,12 +214,15 @@ export default function Dashboard() {
 
       </div>
 
+      {/* Edit Product Modal */}
+
       <EditProductModal
         open={editOpen}
         product={selectedProduct}
         onClose={() => setEditOpen(false)}
         onUpdated={async () => {
-          window.location.reload();
+          setEditOpen(false);
+          await refresh();
         }}
       />
 
